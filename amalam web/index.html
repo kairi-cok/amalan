@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amalan Yaumiyah - Tracker Amalan Harian Islam</title>
+    <meta name="description" content="Aplikasi tracker amalan harian dengan tema Islam untuk membantu umat Muslim melacak dan meningkatkan amalan sehari-hari">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☪</text></svg>">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'hsl(var(--background))',
+                        foreground: 'hsl(var(--foreground))',
+                        card: 'hsl(var(--card))',
+                        'card-foreground': 'hsl(var(--card-foreground))',
+                        primary: 'hsl(var(--primary))',
+                        'primary-foreground': 'hsl(var(--primary-foreground))',
+                        secondary: 'hsl(var(--secondary))',
+                        'secondary-foreground': 'hsl(var(--secondary-foreground))',
+                        muted: 'hsl(var(--muted))',
+                        'muted-foreground': 'hsl(var(--muted-foreground))',
+                        accent: 'hsl(var(--accent))',
+                        'accent-foreground': 'hsl(var(--accent-foreground))',
+                        destructive: 'hsl(var(--destructive))',
+                        'destructive-foreground': 'hsl(var(--destructive-foreground))',
+                        border: 'hsl(var(--border))',
+                        input: 'hsl(var(--input))',
+                        ring: 'hsl(var(--ring))',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-in': 'bounceIn 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                        bounceIn: { '0%': { transform: 'scale(0.3)', opacity: '0' }, '50%': { transform: 'scale(1.05)' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 0 0% 9%;
+            --card: 0 0% 100%;
+            --card-foreground: 0 0% 9%;
+            --primary: 213 94% 68%;
+            --primary-foreground: 0 0% 98%;
+            --secondary: 0 0% 96%;
+            --secondary-foreground: 0 0% 9%;
+            --muted: 0 0% 96%;
+            --muted-foreground: 0 0% 45%;
+            --accent: 0 0% 96%;
+            --accent-foreground: 0 0% 9%;
+            --destructive: 0 84% 60%;
+            --destructive-foreground: 0 0% 98%;
+            --border: 0 0% 90%;
+            --input: 0 0% 90%;
+            --ring: 0 0% 9%;
+        }
+        
+        .dark {
+            --background: 0 0% 9%;
+            --foreground: 0 0% 98%;
+            --card: 0 0% 9%;
+            --card-foreground: 0 0% 98%;
+            --primary: 213 94% 68%;
+            --primary-foreground: 0 0% 9%;
+            --secondary: 0 0% 15%;
+            --secondary-foreground: 0 0% 98%;
+            --muted: 0 0% 15%;
+            --muted-foreground: 0 0% 64%;
+            --accent: 0 0% 15%;
+            --accent-foreground: 0 0% 98%;
+            --destructive: 0 62% 30%;
+            --destructive-foreground: 0 0% 98%;
+            --border: 0 0% 15%;
+            --input: 0 0% 15%;
+            --ring: 0 0% 83%;
+        }
+
+        * { transition: all 0.2s ease-in-out; }
+        
+        .islamic-pattern { animation: rotate 20s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-hover:hover { transform: translateY(-1px); }
+        
+        .custom-checkbox { 
+            appearance: none; 
+            width: 20px; 
+            height: 20px; 
+            border: 2px solid hsl(var(--border)); 
+            border-radius: 4px; 
+            position: relative; 
+            cursor: pointer; 
+        }
+        .custom-checkbox:checked { 
+            background: hsl(var(--primary)); 
+            border-color: hsl(var(--primary)); 
+        }
+        .custom-checkbox:checked::after { 
+            content: '✓'; 
+            position: absolute; 
+            color: hsl(var(--primary-foreground)); 
+            font-size: 14px; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+        }
+        
+        .islamic-text {
+            background: linear-gradient(-45deg, #3b82f6, #8b5cf6, #06b6d4, #10b981);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 8s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .geometric-bg {
+            background-image: radial-gradient(circle at 1px 1px, rgba(59, 130, 246, 0.1) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+        
+        .loading-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        
+        .quran-verse { font-family: 'Times New Roman', serif; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: hsl(var(--muted)); }
+        ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
+    </style>
+</head>
+
+<body class="min-h-screen bg-background text-foreground geometric-bg">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-background z-50 flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mb-4 mx-auto islamic-pattern">
+                <span class="text-primary-foreground text-2xl">☪</span>
+            </div>
+            <div class="text-xl islamic-text mb-2">Amalan Yaumiyah</div>
+            <div class="text-muted-foreground mb-4">Memuat aplikasi...</div>
+            <div class="loading-spinner w-6 h-6 border-2 border-primary border-t-transparent rounded-full mx-auto"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Header -->
+    <header class="bg-card border-b border-border shadow-sm sticky top-0 z-40 backdrop-blur-sm">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center islamic-pattern">
+                        <span class="text-primary-foreground">☪</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl text-primary islamic-text">Amalan Yaumiyah</h1>
+                        <p class="text-sm text-muted-foreground">Tracker Amalan Harian Islam</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="text-center hidden md:block">
+                        <p class="text-sm text-muted-foreground">Assalamu'alaikum</p>
+                        <p class="text-primary font-medium">Barakallahu fiik</p>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span id="currentTime" class="text-sm text-muted-foreground font-mono"></span>
+                        <button id="darkModeToggle" class="p-2 rounded-lg border border-border hover:bg-accent btn-hover">
+                            <svg id="sunIcon" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/>
+                                <line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                            <svg id="moonIcon" class="h-4 w-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="mt-4">
+                <div class="flex flex-wrap gap-2" id="navigationMenu">
+                    <button class="nav-btn active px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="dashboard">
+                        <span>🏠</span><span>Dashboard</span>
+                    </button>
+                    <button class="nav-btn px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="add">
+                        <span>➕</span><span>Tambah Amalan</span>
+                    </button>
+                    <button class="nav-btn px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="list">
+                        <span>📋</span><span>Daftar Amalan</span>
+                    </button>
+                    <button class="nav-btn px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="statistics">
+                        <span>📊</span><span>Statistik</span>
+                    </button>
+                    <button class="nav-btn px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="reminders">
+                        <span>⏰</span><span>Pengingat</span>
+                    </button>
+                    <button class="nav-btn px-4 py-2 rounded-lg border border-border flex items-center space-x-2 btn-hover" data-view="settings">
+                        <span>⚙️</span><span>Pengaturan</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <div id="mainContent" class="animate-fade-in">
+            <!-- Content will be rendered here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-card/50 mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+                <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-primary-foreground text-sm">☪</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium">Amalan Yaumiyah</p>
+                        <p class="text-xs text-muted-foreground">Tracker Amalan Harian Islam</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 text-sm text-muted-foreground" id="footerStats">
+                    <span>Total: <span id="totalDeeds" class="font-medium">0</span></span>
+                    <span>•</span>
+                    <span>Selesai: <span id="completedDeeds" class="font-medium">0</span></span>
+                    <span>•</span>
+                    <span>Progress: <span id="progressPercent" class="font-medium">0</span>%</span>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-xs text-muted-foreground">© 2024 - Barakallahu fiikum</p>
+                    <p class="text-xs text-muted-foreground quran-verse">"Dan barangsiapa mengerjakan amal saleh..."</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="flex items-center justify-center p-4 min-h-screen">
+            <div id="modalContent" class="bg-card rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-border"></div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button (Mobile) -->
+    <div class="fixed bottom-6 right-6 md:hidden">
+        <button id="fabBtn" class="w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center btn-hover">
+            <span class="text-2xl">➕</span>
+        </button>
+    </div>
+
+    <script>
+        // Global Application Class
+        class AmalanYaumiyahApp {
+            constructor() {
+                this.currentView = 'dashboard';
+                this.darkMode = localStorage.getItem('darkMode') === 'true' || 
+                    (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                this.goodDeeds = [];
+                this.reminders = [];
+                this.editingDeed = null;
+                this.currentTime = new Date();
+                this.storageKey = 'amalan-yaumiyah-data';
+                this.reminderStorageKey = 'amalan-yaumiyah-reminders';
+                this.lastDateKey = 'amalan-yaumiyah-last-date';
+                
+                this.categories = [
+                    { value: 'ibadah', label: 'Ibadah', icon: '🕌', color: '#3b82f6' },
+                    { value: 'akhlak', label: 'Akhlak', icon: '💖', color: '#8b5cf6' },
+                    { value: 'sosial', label: 'Sosial', icon: '🤝', color: '#10b981' },
+                    { value: 'keluarga', label: 'Keluarga', icon: '👨‍👩‍👧‍👦', color: '#f59e0b' },
+                    { value: 'pendidikan', label: 'Pendidikan', icon: '📚', color: '#06b6d4' },
+                    { value: 'kesehatan', label: 'Kesehatan', icon: '🏃‍♂️', color: '#84cc16' },
+                    { value: 'lingkungan', label: 'Lingkungan', icon: '🌱', color: '#22c55e' },
+                    { value: 'ekonomi', label: 'Ekonomi', icon: '💰', color: '#eab308' }
+                ];
+
+                this.islamicQuotes = [
+                    {
+                        text: "Dan barangsiapa yang mengerjakan amal saleh, baik laki-laki maupun perempuan dalam keadaan beriman, maka sesungguhnya akan Kami berikan kepadanya kehidupan yang baik.",
+                        source: "QS. An-Nahl: 97"
+                    },
+                    {
+                        text: "Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia.",
+                        source: "HR. Ahmad"
+                    },
+                    {
+                        text: "Amal yang paling dicintai Allah adalah yang dilakukan secara istiqamah meskipun sedikit.",
+                        source: "HR. Bukhari Muslim"
+                    },
+                    {
+                        text: "Sesungguhnya Allah tidak mengubah keadaan suatu kaum sehingga mereka mengubah keadaan yang ada pada diri mereka sendiri.",
+                        source: "QS. Ar-Ra'd: 11"
+                    },
+                    {
+                        text: "Dan bersabarlah, sesungguhnya Allah bersama orang-orang yang sabar.",
+                        source: "QS. Al-Anfal: 46"
+                    }
+                ];
+
+                this.prayerTimes = [
+                    { name: 'Subuh', time: '04:30', icon: '🌅' },
+                    { name: 'Dzuhur', time: '12:15', icon: '☀️' },
+                    { name: 'Ashar', time: '15:30', icon: '🌤️' },
+                    { name: 'Maghrib', time: '18:15', icon: '🌅' },
+                    { name: 'Isya', time: '19:30', icon: '🌙' }
+                ];
+
+                this.predefinedDeeds = {
+                    ibadah: [
+                        'Shalat 5 waktu tepat waktu', 'Membaca Al-Quran', 'Dzikir pagi dan petang',
+                        'Shalat sunnah Dhuha', 'Shalat Tahajud', 'Membaca Asmaul Husna',
+                        'Istighfar 100x', 'Shalawat kepada Nabi SAW', 'Tadarus Al-Quran'
+                    ],
+                    akhlak: [
+                        'Bersikap sabar', 'Berkata jujur', 'Membantu orang lain',
+                        'Memaafkan kesalahan orang', 'Bersyukur atas nikmat Allah', 'Menahan amarah',
+                        'Berbuat baik kepada tetangga', 'Menepati janji', 'Berlaku adil'
+                    ],
+                    sosial: [
+                        'Membantu tetangga', 'Berdonasi untuk yatim piatu', 'Mengunjungi orang sakit',
+                        'Memberi makan orang miskin', 'Mengajar anak-anak mengaji', 'Ikut kerja bakti',
+                        'Menjenguk keluarga', 'Berbagi makanan', 'Memberikan sedekah'
+                    ],
+                    keluarga: [
+                        'Berbakti kepada orang tua', 'Bermain dengan anak', 'Membantu pekerjaan rumah',
+                        'Mendoakan keluarga', 'Menelpon orang tua', 'Mengajarkan anak mengaji',
+                        'Memasak untuk keluarga', 'Bersilaturahmi', 'Menghabiskan waktu bersama'
+                    ],
+                    pendidikan: [
+                        'Membaca buku islami', 'Menghadiri kajian', 'Belajar bahasa Arab',
+                        'Mengaji dengan guru', 'Menghafal hadits', 'Belajar sejarah Islam'
+                    ],
+                    kesehatan: [
+                        'Olahraga teratur', 'Makan makanan halal', 'Tidur cukup',
+                        'Minum air putih', 'Jalan kaki', 'Puasa sunnah'
+                    ],
+                    lingkungan: [
+                        'Membuang sampah pada tempatnya', 'Menanam pohon', 'Menghemat air',
+                        'Menghemat listrik', 'Membersihkan lingkungan', 'Daur ulang sampah'
+                    ],
+                    ekonomi: [
+                        'Berinfaq', 'Menabung', 'Berbisnis halal', 'Membayar zakat',
+                        'Sedekah jariyah', 'Investasi syariah', 'Menghindari riba'
+                    ]
+                };
+
+                this.init();
+            }
+
+            async init() {
+                this.showLoadingScreen();
+                await this.loadData();
+                this.checkDateChange();
+                this.setupEventListeners();
+                this.startTimeUpdates();
+                this.applyDarkMode();
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.renderCurrentView();
+                    this.requestNotificationPermission();
+                }, 1500);
+            }
+
+            showLoadingScreen() {
+                document.getElementById('loadingScreen').style.display = 'flex';
+            }
+
+            hideLoadingScreen() {
+                document.getElementById('loadingScreen').style.display = 'none';
+            }
+
+            async loadData() {
+                try {
+                    const savedDeeds = localStorage.getItem(this.storageKey);
+                    if (savedDeeds) {
+                        this.goodDeeds = JSON.parse(savedDeeds);
+                    } else {
+                        this.initializeSampleData();
+                    }
+
+                    const savedReminders = localStorage.getItem(this.reminderStorageKey);
+                    if (savedReminders) {
+                        this.reminders = JSON.parse(savedReminders);
+                    } else {
+                        this.initializeDefaultReminders();
+                    }
+
+                    this.updateFooterStats();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    this.showToast('Gagal memuat data', 'error');
+                    this.initializeSampleData();
+                }
+            }
+
+            saveData() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.goodDeeds));
+                    localStorage.setItem(this.reminderStorageKey, JSON.stringify(this.reminders));
+                    localStorage.setItem('darkMode', this.darkMode.toString());
+                    this.updateFooterStats();
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                    this.showToast('Gagal menyimpan data', 'error');
+                }
+            }
+
+            checkDateChange() {
+                const today = new Date().toDateString();
+                const lastDate = localStorage.getItem(this.lastDateKey);
+                
+                if (lastDate && lastDate !== today) {
+                    this.showToast('Selamat datang di hari baru! 🌅', 'info');
+                    // Auto-update any date-specific logic here
+                }
+                
+                localStorage.setItem(this.lastDateKey, today);
+            }
+
+            initializeSampleData() {
+                const today = new Date().toISOString().split('T')[0];
+                this.goodDeeds = [
+                    {
+                        id: '1',
+                        title: 'Shalat Subuh berjamaah',
+                        description: 'Shalat Subuh berjamaah di masjid',
+                        category: 'ibadah',
+                        date: today,
+                        completed: true,
+                        priority: 'high',
+                        reminder: true,
+                        reminderTime: '04:30',
+                        tags: ['shalat', 'jamaah'],
+                        createdAt: new Date().toISOString(),
+                        completedAt: new Date().toISOString()
+                    },
+                    {
+                        id: '2',
+                        title: 'Membaca Al-Quran',
+                        description: 'Membaca dan merenungkan Al-Quran',
+                        category: 'ibadah',
+                        date: today,
+                        completed: false,
+                        priority: 'medium',
+                        reminder: true,
+                        reminderTime: '20:00',
+                        tags: ['quran', 'tilawah'],
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: '3',
+                        title: 'Membantu tetangga',
+                        description: 'Membantu tetangga membersihkan halaman',
+                        category: 'sosial',
+                        date: today,
+                        completed: false,
+                        priority: 'medium',
+                        reminder: false,
+                        tags: ['sosial', 'tetangga'],
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                this.saveData();
+            }
+
+            initializeDefaultReminders() {
+                this.reminders = this.prayerTimes.map(prayer => ({
+                    id: `prayer-${prayer.name}`,
+                    title: `Waktu Shalat ${prayer.name}`,
+                    description: `Waktu shalat ${prayer.name} telah tiba`,
+                    time: prayer.time,
+                    active: true,
+                    type: 'prayer',
+                    createdAt: new Date().toISOString()
+                }));
+                this.saveData();
+            }
+
+            setupEventListeners() {
+                // Dark mode toggle
+                document.getElementById('darkModeToggle').addEventListener('click', () => {
+                    this.toggleDarkMode();
+                });
+
+                // Navigation
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const view = e.currentTarget.dataset.view;
+                        this.setCurrentView(view);
+                    });
+                });
+
+                // FAB button
+                document.getElementById('fabBtn').addEventListener('click', () => {
+                    this.setCurrentView('add');
+                });
+
+                // Modal overlay
+                document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                    if (e.target === e.currentTarget) {
+                        this.closeModal();
+                    }
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeModal();
+                    if (e.ctrlKey || e.metaKey) {
+                        switch (e.key) {
+                            case 'n': e.preventDefault(); this.setCurrentView('add'); break;
+                            case 'l': e.preventDefault(); this.setCurrentView('list'); break;
+                            case 'd': e.preventDefault(); this.setCurrentView('dashboard'); break;
+                        }
+                    }
+                });
+            }
+
+            startTimeUpdates() {
+                this.updateTimeDisplay();
+                setInterval(() => {
+                    this.currentTime = new Date();
+                    this.updateTimeDisplay();
+                    this.checkReminders();
+                }, 1000);
+            }
+
+            updateTimeDisplay() {
+                const timeDisplay = document.getElementById('currentTime');
+                if (timeDisplay) {
+                    timeDisplay.textContent = this.currentTime.toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+            }
+
+            checkReminders() {
+                const currentTime = this.currentTime.toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                this.reminders.forEach(reminder => {
+                    if (reminder.active && reminder.time === currentTime) {
+                        this.triggerReminder(reminder);
+                    }
+                });
+            }
+
+            triggerReminder(reminder) {
+                this.showToast(`⏰ ${reminder.title}`, 'info', 10000);
+                
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(reminder.title, {
+                        body: reminder.description,
+                        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">☪</text></svg>'
+                    });
+                }
+            }
+
+            async requestNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'granted') {
+                        this.showToast('Notifikasi diaktifkan!', 'success');
+                    }
+                }
+            }
+
+            toggleDarkMode() {
+                this.darkMode = !this.darkMode;
+                this.applyDarkMode();
+                this.saveData();
+                this.showToast(this.darkMode ? 'Mode gelap aktif' : 'Mode terang aktif', 'info');
+            }
+
+            applyDarkMode() {
+                document.documentElement.classList.toggle('dark', this.darkMode);
+                const sunIcon = document.getElementById('sunIcon');
+                const moonIcon = document.getElementById('moonIcon');
+                
+                if (this.darkMode) {
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                } else {
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                }
+            }
+
+            setCurrentView(view) {
+                this.currentView = view;
+                this.editingDeed = null;
+                
+                // Update navigation
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary', 'text-primary-foreground');
+                    btn.classList.add('border-border');
+                });
+                
+                const activeBtn = document.querySelector(`[data-view="${view}"]`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active', 'bg-primary', 'text-primary-foreground');
+                    activeBtn.classList.remove('border-border');
+                }
+
+                this.renderCurrentView();
+            }
+
+            renderCurrentView() {
+                const content = document.getElementById('mainContent');
+                content.classList.remove('animate-fade-in');
+                
+                let html = '';
+                switch (this.currentView) {
+                    case 'dashboard': html = this.renderDashboard(); break;
+                    case 'add': html = this.renderAddEditForm(); break;
+                    case 'list': html = this.renderDeedsList(); break;
+                    case 'statistics': html = this.renderStatistics(); break;
+                    case 'reminders': html = this.renderReminders(); break;
+                    case 'settings': html = this.renderSettings(); break;
+                    default: html = this.renderDashboard();
+                }
+                
+                content.innerHTML = html;
+                content.classList.add('animate-fade-in');
+                this.setupViewEventListeners();
+            }
+
+            renderDashboard() {
+                const today = new Date().toDateString();
+                const todayDeeds = this.goodDeeds.filter(deed => 
+                    new Date(deed.date).toDateString() === today
+                );
+                const todayCompleted = todayDeeds.filter(d => d.completed);
+                const completionRate = this.goodDeeds.length > 0 ? 
+                    Math.round((this.goodDeeds.filter(d => d.completed).length / this.goodDeeds.length) * 100) : 0;
+                const currentQuote = this.islamicQuotes[Math.floor(Math.random() * this.islamicQuotes.length)];
+
+                return `
+                    <div class="space-y-6">
+                        <!-- Welcome Section -->
+                        <div class="relative bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg p-6 overflow-hidden card-hover">
+                            <div class="absolute top-0 right-0 w-32 h-32 opacity-10">
+                                <div class="islamic-pattern text-6xl">🕌</div>
+                            </div>
+                            <div class="relative">
+                                <h2 class="text-2xl text-primary mb-2 islamic-text">Selamat datang di Amalan Yaumiyah</h2>
+                                <p class="text-muted-foreground mb-4">
+                                    ${this.formatDate(new Date())}
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-full text-sm animate-bounce-in">
+                                        ✅ ${todayCompleted.length} amalan hari ini
+                                    </div>
+                                    <div class="px-3 py-1 border border-border rounded-full text-sm">
+                                        📊 Progress: ${completionRate}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-card border border-border rounded-lg p-4 card-hover">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-sm text-muted-foreground">Amalan Hari Ini</div>
+                                    <div class="text-green-600 text-xl">✅</div>
+                                </div>
+                                <div class="text-2xl font-bold">${todayCompleted.length}</div>
+                                <p class="text-xs text-muted-foreground">dari ${todayDeeds.length} target</p>
+                            </div>
+
+                            <div class="bg-card border border-border rounded-lg p-4 card-hover">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-sm text-muted-foreground">Total Amalan</div>
+                                    <div class="text-blue-600 text-xl">📋</div>
+                                </div>
+                                <div class="text-2xl font-bold">${this.goodDeeds.length}</div>
+                                <p class="text-xs text-muted-foreground">${this.goodDeeds.filter(d => d.completed).length} selesai</p>
+                            </div>
+
+                            <div class="bg-card border border-border rounded-lg p-4 card-hover">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-sm text-muted-foreground">Tingkat Konsistensi</div>
+                                    <div class="text-yellow-600 text-xl">⭐</div>
+                                </div>
+                                <div class="text-2xl font-bold">${completionRate}%</div>
+                                <div class="w-full bg-muted rounded-full h-2 mt-2">
+                                    <div class="bg-primary h-2 rounded-full transition-all duration-500" style="width: ${completionRate}%"></div>
+                                </div>
+                            </div>
+
+                            <div class="bg-card border border-border rounded-lg p-4 card-hover">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-sm text-muted-foreground">Streak</div>
+                                    <div class="text-red-600 text-xl">🔥</div>
+                                </div>
+                                <div class="text-2xl font-bold">${this.calculateStreak()}</div>
+                                <p class="text-xs text-muted-foreground">hari berturut-turut</p>
+                            </div>
+                        </div>
+
+                        <!-- Prayer Times and Categories -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Prayer Times -->
+                            <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                                <div class="flex items-center space-x-2 mb-4">
+                                    <span class="text-lg">⏰</span>
+                                    <h3 class="text-lg font-medium">Jadwal Shalat Hari Ini</h3>
+                                </div>
+                                <div class="space-y-3">
+                                    ${this.prayerTimes.map(prayer => {
+                                        const isNext = this.isNextPrayer(prayer.time);
+                                        return `
+                                            <div class="flex justify-between items-center p-3 rounded-lg ${isNext ? 'bg-primary/10 border border-primary/20' : 'bg-muted/30'}">
+                                                <div class="flex items-center space-x-3">
+                                                    <span class="text-lg">${prayer.icon}</span>
+                                                    <span class="font-medium">${prayer.name}</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="font-mono text-sm">${prayer.time}</span>
+                                                    ${isNext ? '<span class="text-xs text-primary">Selanjutnya</span>' : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Category Progress -->
+                            <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                                <div class="flex items-center space-x-2 mb-4">
+                                    <span class="text-lg">📊</span>
+                                    <h3 class="text-lg font-medium">Progress Kategori</h3>
+                                </div>
+                                <div class="space-y-4">
+                                    ${this.categories.map(category => {
+                                        const categoryDeeds = this.goodDeeds.filter(d => d.category === category.value);
+                                        const completed = categoryDeeds.filter(d => d.completed).length;
+                                        const percentage = categoryDeeds.length > 0 ? Math.round((completed / categoryDeeds.length) * 100) : 0;
+                                        
+                                        if (categoryDeeds.length === 0) return '';
+                                        
+                                        return `
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between items-center">
+                                                    <div class="flex items-center space-x-2">
+                                                        <span>${category.icon}</span>
+                                                        <span class="text-sm">${category.label}</span>
+                                                    </div>
+                                                    <span class="text-sm text-muted-foreground">${completed}/${categoryDeeds.length}</span>
+                                                </div>
+                                                <div class="w-full bg-muted rounded-full h-2">
+                                                    <div class="h-2 rounded-full transition-all duration-500" style="width: ${percentage}%; background-color: ${category.color}"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Islamic Quote -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <span class="text-lg">📖</span>
+                                <h3 class="text-lg font-medium">Renungan Hari Ini</h3>
+                            </div>
+                            <div class="bg-gradient-to-r from-primary/5 to-transparent p-4 rounded-lg border-l-4 border-primary">
+                                <p class="italic mb-2 quran-verse">"${currentQuote.text}"</p>
+                                <p class="text-sm text-muted-foreground">— ${currentQuote.source}</p>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <span class="text-lg">⚡</span>
+                                <h3 class="text-lg font-medium">Aksi Cepat</h3>
+                            </div>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                <button onclick="app.setCurrentView('add')" class="p-4 border border-border rounded-lg hover:bg-accent btn-hover text-center">
+                                    <div class="text-2xl mb-2">➕</div>
+                                    <div class="text-sm">Tambah Amalan</div>
+                                </button>
+                                <button onclick="app.setCurrentView('list')" class="p-4 border border-border rounded-lg hover:bg-accent btn-hover text-center">
+                                    <div class="text-2xl mb-2">📋</div>
+                                    <div class="text-sm">Lihat Daftar</div>
+                                </button>
+                                <button onclick="app.setCurrentView('statistics')" class="p-4 border border-border rounded-lg hover:bg-accent btn-hover text-center">
+                                    <div class="text-2xl mb-2">📊</div>
+                                    <div class="text-sm">Statistik</div>
+                                </button>
+                                <button onclick="app.setCurrentView('reminders')" class="p-4 border border-border rounded-lg hover:bg-accent btn-hover text-center">
+                                    <div class="text-2xl mb-2">⏰</div>
+                                    <div class="text-sm">Pengingat</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-lg">📅</span>
+                                    <h3 class="text-lg font-medium">Aktivitas Terbaru</h3>
+                                </div>
+                                <button onclick="app.setCurrentView('list')" class="text-primary hover:underline text-sm">
+                                    Lihat Semua →
+                                </button>
+                            </div>
+                            <div class="space-y-3">
+                                ${this.goodDeeds.slice(-5).reverse().map(deed => {
+                                    const category = this.categories.find(c => c.value === deed.category);
+                                    return `
+                                        <div class="flex items-center space-x-3 p-3 rounded-lg bg-muted/30">
+                                            <div class="text-lg">${deed.completed ? '✅' : '⏳'}</div>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm font-medium truncate ${deed.completed ? 'line-through text-muted-foreground' : ''}">${deed.title}</p>
+                                                <p class="text-xs text-muted-foreground">${this.formatDate(new Date(deed.date))}</p>
+                                            </div>
+                                            <div class="px-2 py-1 bg-secondary text-secondary-foreground rounded text-xs">
+                                                ${category?.icon || '📋'} ${category?.label || deed.category}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                                ${this.goodDeeds.length === 0 ? 
+                                    `<div class="text-center py-8">
+                                        <div class="text-4xl mb-2">🌟</div>
+                                        <p class="text-muted-foreground">Belum ada amalan yang ditambahkan</p>
+                                        <button onclick="app.setCurrentView('add')" class="mt-2 text-primary hover:underline">
+                                            Tambah amalan pertama →
+                                        </button>
+                                    </div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderAddEditForm() {
+                const isEditing = this.editingDeed !== null;
+                const deed = this.editingDeed || {
+                    title: '',
+                    description: '',
+                    category: '',
+                    date: new Date().toISOString().split('T')[0],
+                    completed: false,
+                    priority: 'medium',
+                    reminder: false,
+                    reminderTime: '08:00',
+                    tags: []
+                };
+
+                return `
+                    <div class="max-w-2xl mx-auto">
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex items-center space-x-2 mb-6">
+                                <span class="text-lg">${isEditing ? '✏️' : '➕'}</span>
+                                <h2 class="text-xl font-medium">${isEditing ? 'Edit Amalan' : 'Tambah Amalan Baru'}</h2>
+                            </div>
+
+                            <form id="deedForm" class="space-y-6">
+                                <!-- Category -->
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium">Kategori Amalan</label>
+                                    <select id="categorySelect" class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" required>
+                                        <option value="">Pilih kategori</option>
+                                        ${this.categories.map(cat => `
+                                            <option value="${cat.value}" ${deed.category === cat.value ? 'selected' : ''}>
+                                                ${cat.icon} ${cat.label}
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+
+                                <!-- Title with Suggestions -->
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium">Judul Amalan</label>
+                                    <div class="relative">
+                                        <input type="text" id="titleInput" value="${deed.title}" 
+                                               class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" 
+                                               placeholder="Masukkan judul amalan..." required />
+                                        <div id="suggestions" class="absolute z-10 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-48 overflow-y-auto hidden"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium">Deskripsi (Opsional)</label>
+                                    <textarea id="descriptionInput" 
+                                              class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" 
+                                              placeholder="Tambahkan detail tentang amalan..." rows="3">${deed.description}</textarea>
+                                </div>
+
+                                <!-- Date and Priority -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium">Tanggal Target</label>
+                                        <input type="date" id="dateInput" value="${deed.date}" 
+                                               class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" />
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium">Prioritas</label>
+                                        <select id="prioritySelect" class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <option value="low" ${deed.priority === 'low' ? 'selected' : ''}>🟢 Rendah</option>
+                                            <option value="medium" ${deed.priority === 'medium' ? 'selected' : ''}>🟡 Sedang</option>
+                                            <option value="high" ${deed.priority === 'high' ? 'selected' : ''}>🔴 Tinggi</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Reminder -->
+                                <div class="space-y-4 p-4 border border-border rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <label class="text-sm font-medium">Pengingat</label>
+                                            <p class="text-sm text-muted-foreground">Aktifkan notifikasi untuk amalan ini</p>
+                                        </div>
+                                        <input type="checkbox" id="reminderCheckbox" ${deed.reminder ? 'checked' : ''} 
+                                               class="w-4 h-4 text-primary bg-card border-border rounded focus:ring-primary" />
+                                    </div>
+                                    <div id="reminderTimeContainer" class="space-y-2 ${deed.reminder ? '' : 'hidden'}">
+                                        <label class="text-sm font-medium">Waktu Pengingat</label>
+                                        <input type="time" id="reminderTimeInput" value="${deed.reminderTime || '08:00'}" 
+                                               class="w-full px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" />
+                                    </div>
+                                </div>
+
+                                <!-- Tags -->
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium">Tags</label>
+                                    <div class="flex space-x-2">
+                                        <input type="text" id="tagInput" 
+                                               class="flex-1 px-3 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" 
+                                               placeholder="Tambah tag..." />
+                                        <button type="button" id="addTagBtn" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 btn-hover">
+                                            ➕
+                                        </button>
+                                    </div>
+                                    <div id="tagsContainer" class="flex flex-wrap gap-2 mt-2">
+                                        ${(deed.tags || []).map(tag => `
+                                            <span class="tag-item flex items-center space-x-1 px-2 py-1 bg-secondary text-secondary-foreground rounded-full text-sm">
+                                                <span>${tag}</span>
+                                                <button type="button" class="text-muted-foreground hover:text-destructive ml-1" onclick="this.parentElement.remove()">✕</button>
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                ${isEditing ? `
+                                    <div class="flex items-center space-x-2">
+                                        <input type="checkbox" id="completedCheckbox" ${deed.completed ? 'checked' : ''} 
+                                               class="w-4 h-4 text-primary bg-card border-border rounded focus:ring-primary" />
+                                        <label class="text-sm font-medium">Tandai sebagai selesai</label>
+                                    </div>
+                                ` : ''}
+
+                                <!-- Actions -->
+                                <div class="flex space-x-2 pt-4">
+                                    <button type="submit" class="flex-1 bg-primary text-primary-foreground py-2 px-4 rounded-lg hover:bg-primary/90 btn-hover">
+                                        💾 ${isEditing ? 'Perbarui' : 'Simpan'} Amalan
+                                    </button>
+                                    <button type="button" id="cancelBtn" class="px-4 py-2 border border-border rounded-lg hover:bg-accent btn-hover">
+                                        ✕ Batal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderDeedsList() {
+                const filters = this.getCurrentFilters();
+                const filteredDeeds = this.filterDeeds(filters);
+
+                return `
+                    <div class="space-y-6">
+                        <!-- Header -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                                <div>
+                                    <h2 class="text-xl font-medium">Daftar Amalan</h2>
+                                    <p class="text-sm text-muted-foreground">Kelola dan pantau amalan harian Anda</p>
+                                </div>
+                                <button onclick="app.setCurrentView('add')" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 btn-hover">
+                                    ➕ Tambah Amalan
+                                </button>
+                            </div>
+                            
+                            <!-- Search and Filters -->
+                            <div class="mt-6 space-y-4">
+                                <div class="relative">
+                                    <input type="text" id="searchInput" placeholder="Cari amalan..." 
+                                           class="w-full pl-10 pr-4 py-2 border border-border rounded-lg bg-card focus:ring-2 focus:ring-primary focus:border-primary" />
+                                    <span class="absolute left-3 top-3 text-muted-foreground">🔍</span>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    <select id="categoryFilter" class="px-3 py-2 border border-border rounded-lg bg-card">
+                                        <option value="all">Semua Kategori</option>
+                                        ${this.categories.map(cat => `<option value="${cat.value}">${cat.icon} ${cat.label}</option>`).join('')}
+                                    </select>
+                                    <select id="statusFilter" class="px-3 py-2 border border-border rounded-lg bg-card">
+                                        <option value="all">Semua Status</option>
+                                        <option value="completed">Selesai</option>
+                                        <option value="pending">Belum Selesai</option>
+                                    </select>
+                                    <select id="priorityFilter" class="px-3 py-2 border border-border rounded-lg bg-card">
+                                        <option value="all">Semua Prioritas</option>
+                                        <option value="high">Tinggi</option>
+                                        <option value="medium">Sedang</option>
+                                        <option value="low">Rendah</option>
+                                    </select>
+                                    <select id="sortFilter" class="px-3 py-2 border border-border rounded-lg bg-card">
+                                        <option value="date">Urutkan: Tanggal</option>
+                                        <option value="title">Urutkan: Judul</option>
+                                        <option value="priority">Urutkan: Prioritas</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-2xl font-bold">${this.goodDeeds.length}</div>
+                                <div class="text-sm text-muted-foreground">Total</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-2xl font-bold text-green-600">${this.goodDeeds.filter(d => d.completed).length}</div>
+                                <div class="text-sm text-muted-foreground">Selesai</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-2xl font-bold text-yellow-600">${this.goodDeeds.filter(d => !d.completed).length}</div>
+                                <div class="text-sm text-muted-foreground">Pending</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-2xl font-bold text-blue-600">${this.getTodayDeeds().length}</div>
+                                <div class="text-sm text-muted-foreground">Hari Ini</div>
+                            </div>
+                        </div>
+
+                        <!-- Deeds List -->
+                        <div id="deedsList" class="space-y-4">
+                            ${this.renderDeedsCards(filteredDeeds)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderDeedsCards(deeds) {
+                if (deeds.length === 0) {
+                    return `
+                        <div class="bg-card border border-border rounded-lg p-8 text-center card-hover">
+                            <div class="text-4xl mb-4">👁️</div>
+                            <h3 class="text-lg mb-2">Tidak ada amalan ditemukan</h3>
+                            <p class="text-muted-foreground">Coba ubah filter atau tambah amalan baru.</p>
+                        </div>
+                    `;
+                }
+
+                return deeds.map(deed => {
+                    const category = this.categories.find(c => c.value === deed.category);
+                    const priorityColor = this.getPriorityColor(deed.priority);
+                    
+                    return `
+                        <div class="bg-card border border-border rounded-lg p-4 card-hover ${deed.completed ? 'opacity-75' : ''}">
+                            <div class="flex items-start justify-between space-x-4">
+                                <div class="flex items-start space-x-3 flex-1">
+                                    <input type="checkbox" class="deed-checkbox custom-checkbox mt-1" 
+                                           data-id="${deed.id}" ${deed.completed ? 'checked' : ''} />
+                                    
+                                    <div class="flex-1 space-y-2">
+                                        <div>
+                                            <h3 class="text-base font-medium ${deed.completed ? 'line-through text-muted-foreground' : ''}">${deed.title}</h3>
+                                            ${deed.description ? `<p class="text-sm text-muted-foreground mt-1">${deed.description}</p>` : ''}
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-2 py-1 bg-secondary text-secondary-foreground rounded text-xs">
+                                                ${category?.icon || '📋'} ${category?.label || deed.category}
+                                            </span>
+                                            
+                                            <span class="px-2 py-1 rounded text-xs ${priorityColor}">
+                                                ${this.getPriorityIcon(deed.priority)} ${deed.priority}
+                                            </span>
+
+                                            <span class="text-xs text-muted-foreground">
+                                                📅 ${this.formatDate(new Date(deed.date))}
+                                            </span>
+
+                                            ${deed.reminder ? `<span class="text-xs text-muted-foreground">⏰ ${deed.reminderTime}</span>` : ''}
+
+                                            ${(deed.tags || []).map(tag => `
+                                                <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">🏷️ ${tag}</span>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center space-x-2">
+                                    <button class="edit-deed-btn p-2 border border-border rounded hover:bg-accent btn-hover" data-id="${deed.id}">
+                                        ✏️
+                                    </button>
+                                    <button class="delete-deed-btn p-2 border border-border rounded hover:bg-destructive hover:text-destructive-foreground btn-hover" data-id="${deed.id}">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderStatistics() {
+                const stats = this.calculateStatistics();
+                
+                return `
+                    <div class="space-y-6">
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h2 class="text-xl font-medium mb-4">📊 Statistik Amalan</h2>
+                            <p class="text-muted-foreground">Analisis mendalam tentang progress amalan Anda</p>
+                        </div>
+
+                        <!-- Overview Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-3xl font-bold text-blue-600">${stats.total}</div>
+                                <div class="text-sm text-muted-foreground">Total Amalan</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-3xl font-bold text-green-600">${stats.completed}</div>
+                                <div class="text-sm text-muted-foreground">Selesai</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-3xl font-bold text-yellow-600">${stats.completionRate}%</div>
+                                <div class="text-sm text-muted-foreground">Tingkat Penyelesaian</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-4 text-center card-hover">
+                                <div class="text-3xl font-bold text-red-600">${stats.streak}</div>
+                                <div class="text-sm text-muted-foreground">Streak (Hari)</div>
+                            </div>
+                        </div>
+
+                        <!-- Category Statistics -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">Progress per Kategori</h3>
+                            <div class="space-y-4">
+                                ${this.categories.map(category => {
+                                    const categoryDeeds = this.goodDeeds.filter(d => d.category === category.value);
+                                    const completed = categoryDeeds.filter(d => d.completed).length;
+                                    const percentage = categoryDeeds.length > 0 ? Math.round((completed / categoryDeeds.length) * 100) : 0;
+                                    
+                                    if (categoryDeeds.length === 0) return '';
+                                    
+                                    return `
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <div class="flex items-center space-x-2">
+                                                    <span>${category.icon}</span>
+                                                    <span class="font-medium">${category.label}</span>
+                                                </div>
+                                                <span class="text-sm text-muted-foreground">${completed}/${categoryDeeds.length} (${percentage}%)</span>
+                                            </div>
+                                            <div class="w-full bg-muted rounded-full h-3">
+                                                <div class="h-3 rounded-full transition-all duration-500" 
+                                                     style="width: ${percentage}%; background-color: ${category.color}"></div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Weekly Chart -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">Aktivitas 7 Hari Terakhir</h3>
+                            <canvas id="weeklyChart" width="400" height="200"></canvas>
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">🏆 Pencapaian</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="text-center p-4 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-900 dark:to-yellow-800 rounded-lg">
+                                    <div class="text-3xl mb-2">🔥</div>
+                                    <div class="font-medium">Konsistensi</div>
+                                    <div class="text-sm text-muted-foreground">${stats.streak} hari berturut-turut</div>
+                                </div>
+                                <div class="text-center p-4 bg-gradient-to-br from-green-100 to-green-200 dark:from-green-900 dark:to-green-800 rounded-lg">
+                                    <div class="text-3xl mb-2">✅</div>
+                                    <div class="font-medium">Penyelesaian</div>
+                                    <div class="text-sm text-muted-foreground">${stats.completionRate}% tingkat selesai</div>
+                                </div>
+                                <div class="text-center p-4 bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 rounded-lg">
+                                    <div class="text-3xl mb-2">⭐</div>
+                                    <div class="font-medium">Produktivitas</div>
+                                    <div class="text-sm text-muted-foreground">${stats.completed} amalan selesai</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderReminders() {
+                return `
+                    <div class="space-y-6">
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-xl font-medium">⏰ Pengingat</h2>
+                                    <p class="text-sm text-muted-foreground">Kelola pengingat shalat dan amalan</p>
+                                </div>
+                                <button onclick="app.addReminder()" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 btn-hover">
+                                    ➕ Tambah Pengingat
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Current Time -->
+                        <div class="bg-card border border-border rounded-lg p-6 text-center card-hover">
+                            <div class="text-4xl font-mono font-bold">${this.currentTime.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})}</div>
+                            <div class="text-muted-foreground">${this.formatDate(this.currentTime)}</div>
+                        </div>
+
+                        <!-- Prayer Times -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">Jadwal Shalat Hari Ini</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                                ${this.prayerTimes.map(prayer => {
+                                    const isNext = this.isNextPrayer(prayer.time);
+                                    const reminder = this.reminders.find(r => r.id === `prayer-${prayer.name}`);
+                                    return `
+                                        <div class="text-center p-4 rounded-lg ${isNext ? 'bg-primary/10 border border-primary/20' : 'bg-muted/30'}">
+                                            <div class="text-2xl mb-2">${prayer.icon}</div>
+                                            <div class="font-medium">${prayer.name}</div>
+                                            <div class="text-sm text-muted-foreground font-mono">${prayer.time}</div>
+                                            <div class="mt-2">
+                                                <button onclick="app.toggleReminder('prayer-${prayer.name}')" 
+                                                        class="text-xs px-2 py-1 rounded ${reminder?.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}">
+                                                    ${reminder?.active ? '🔔 Aktif' : '🔕 Nonaktif'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Custom Reminders -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">Pengingat Kustom</h3>
+                            <div class="space-y-3">
+                                ${this.reminders.filter(r => r.type !== 'prayer').map(reminder => `
+                                    <div class="flex items-center justify-between p-3 border border-border rounded-lg">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-lg">${reminder.active ? '🔔' : '🔕'}</span>
+                                            <div>
+                                                <div class="font-medium">${reminder.title}</div>
+                                                <div class="text-sm text-muted-foreground">${reminder.time} • ${reminder.description}</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <button onclick="app.toggleReminder('${reminder.id}')" 
+                                                    class="p-2 border border-border rounded hover:bg-accent btn-hover">
+                                                ${reminder.active ? '⏸️' : '▶️'}
+                                            </button>
+                                            <button onclick="app.deleteReminder('${reminder.id}')" 
+                                                    class="p-2 border border-border rounded hover:bg-destructive hover:text-destructive-foreground btn-hover">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                                ${this.reminders.filter(r => r.type !== 'prayer').length === 0 ? 
+                                    '<p class="text-center text-muted-foreground py-4">Belum ada pengingat kustom</p>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderSettings() {
+                return `
+                    <div class="space-y-6">
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h2 class="text-xl font-medium">⚙️ Pengaturan</h2>
+                            <p class="text-sm text-muted-foreground">Kelola preferensi aplikasi</p>
+                        </div>
+
+                        <!-- Appearance -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">🎨 Tampilan</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium">Mode Gelap</div>
+                                        <div class="text-sm text-muted-foreground">Gunakan tema gelap</div>
+                                    </div>
+                                    <input type="checkbox" ${this.darkMode ? 'checked' : ''} 
+                                           onchange="app.toggleDarkMode()" 
+                                           class="w-4 h-4 text-primary bg-card border-border rounded focus:ring-primary" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Management -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">💾 Kelola Data</h3>
+                            <div class="space-y-4">
+                                <div class="bg-muted/30 p-4 rounded-lg">
+                                    <h4 class="font-medium mb-2">Statistik Data</h4>
+                                    <div class="text-sm space-y-1">
+                                        <div>Total Amalan: <span class="font-medium">${this.goodDeeds.length}</span></div>
+                                        <div>Amalan Selesai: <span class="font-medium">${this.goodDeeds.filter(d => d.completed).length}</span></div>
+                                        <div>Pengingat: <span class="font-medium">${this.reminders.length}</span></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <button onclick="app.exportData()" class="p-3 border border-border rounded-lg hover:bg-accent btn-hover text-center">
+                                        <div class="text-lg mb-1">📥</div>
+                                        <div class="text-sm">Export Data</div>
+                                    </button>
+                                    <label class="p-3 border border-border rounded-lg hover:bg-accent btn-hover text-center cursor-pointer">
+                                        <div class="text-lg mb-1">📤</div>
+                                        <div class="text-sm">Import Data</div>
+                                        <input type="file" accept=".json" onchange="app.importData(event)" class="hidden" />
+                                    </label>
+                                </div>
+                                
+                                <button onclick="app.resetData()" class="w-full p-3 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 btn-hover">
+                                    🗑️ Reset Semua Data
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- About -->
+                        <div class="bg-card border border-border rounded-lg p-6 card-hover">
+                            <h3 class="text-lg font-medium mb-4">ℹ️ Tentang Aplikasi</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center islamic-pattern">
+                                        <span class="text-primary-foreground text-lg">☪</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">Amalan Yaumiyah</div>
+                                        <div class="text-sm text-muted-foreground">Tracker Amalan Harian Islam v1.0.0</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-sm text-muted-foreground">
+                                    <p class="mb-2">Aplikasi ini dibuat untuk membantu umat Muslim melacak dan meningkatkan amalan harian mereka. Semoga bermanfaat dan mendapat ridho Allah SWT.</p>
+                                    <p class="quran-verse italic">"Dan barangsiapa mengerjakan amal saleh, baik laki-laki maupun perempuan dalam keadaan beriman, maka sesungguhnya akan Kami berikan kepadanya kehidupan yang baik." - QS. An-Nahl: 97</p>
+                                </div>
+                                
+                                <div class="border-t border-border pt-4">
+                                    <div class="text-sm text-muted-foreground">
+                                        <p>© 2024 Amalan Yaumiyah</p>
+                                        <p>Barakallahu fiikum</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Event Listeners Setup
+            setupViewEventListeners() {
+                switch (this.currentView) {
+                    case 'add':
+                        this.setupAddEditFormListeners();
+                        break;
+                    case 'list':
+                        this.setupListViewListeners();
+                        break;
+                    case 'statistics':
+                        this.setupStatisticsListeners();
+                        break;
+                }
+            }
+
+            setupAddEditFormListeners() {
+                const form = document.getElementById('deedForm');
+                const categorySelect = document.getElementById('categorySelect');
+                const titleInput = document.getElementById('titleInput');
+                const reminderCheckbox = document.getElementById('reminderCheckbox');
+                const addTagBtn = document.getElementById('addTagBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
+
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.saveDeed();
+                    });
+                }
+
+                if (categorySelect && titleInput) {
+                    categorySelect.addEventListener('change', () => this.updateSuggestions());
+                    titleInput.addEventListener('focus', () => this.updateSuggestions());
+                }
+
+                if (reminderCheckbox) {
+                    reminderCheckbox.addEventListener('change', () => {
+                        const container = document.getElementById('reminderTimeContainer');
+                        if (container) {
+                            container.classList.toggle('hidden', !reminderCheckbox.checked);
+                        }
+                    });
+                }
+
+                if (addTagBtn) {
+                    addTagBtn.addEventListener('click', () => this.addTag());
+                }
+
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', () => this.setCurrentView('list'));
+                }
+
+                // Enter key for tag input
+                const tagInput = document.getElementById('tagInput');
+                if (tagInput) {
+                    tagInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            this.addTag();
+                        }
+                    });
+                }
+            }
+
+            setupListViewListeners() {
+                // Search
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', () => this.updateDeedsList());
+                }
+
+                // Filters
+                ['categoryFilter', 'statusFilter', 'priorityFilter', 'sortFilter'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('change', () => this.updateDeedsList());
+                    }
+                });
+
+                // Deed checkboxes
+                document.querySelectorAll('.deed-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => {
+                        const deedId = e.target.dataset.id;
+                        this.toggleDeedComplete(deedId);
+                    });
+                });
+
+                // Edit buttons
+                document.querySelectorAll('.edit-deed-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const deedId = e.target.closest('.edit-deed-btn').dataset.id;
+                        this.editDeed(deedId);
+                    });
+                });
+
+                // Delete buttons
+                document.querySelectorAll('.delete-deed-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const deedId = e.target.closest('.delete-deed-btn').dataset.id;
+                        this.deleteDeed(deedId);
+                    });
+                });
+            }
+
+            setupStatisticsListeners() {
+                setTimeout(() => this.createWeeklyChart(), 100);
+            }
+
+            // Utility Functions
+            updateSuggestions() {
+                const categorySelect = document.getElementById('categorySelect');
+                const titleInput = document.getElementById('titleInput');
+                const suggestionsDiv = document.getElementById('suggestions');
+
+                if (!categorySelect || !titleInput || !suggestionsDiv) return;
+
+                const category = categorySelect.value;
+                const suggestions = this.predefinedDeeds[category] || [];
+
+                if (suggestions.length > 0 && category) {
+                    suggestionsDiv.innerHTML = suggestions.map(suggestion => `
+                        <div class="p-2 hover:bg-accent cursor-pointer border-b border-border last:border-b-0" 
+                             onclick="document.getElementById('titleInput').value='${suggestion}'; document.getElementById('suggestions').classList.add('hidden');">
+                            ${suggestion}
+                        </div>
+                    `).join('');
+                    suggestionsDiv.classList.remove('hidden');
+                } else {
+                    suggestionsDiv.classList.add('hidden');
+                }
+            }
+
+            addTag() {
+                const tagInput = document.getElementById('tagInput');
+                const tagsContainer = document.getElementById('tagsContainer');
+
+                if (!tagInput || !tagsContainer) return;
+
+                const tagText = tagInput.value.trim();
+                if (!tagText) return;
+
+                const tagElement = document.createElement('span');
+                tagElement.className = 'tag-item flex items-center space-x-1 px-2 py-1 bg-secondary text-secondary-foreground rounded-full text-sm animate-bounce-in';
+                tagElement.innerHTML = `
+                    <span>${tagText}</span>
+                    <button type="button" class="text-muted-foreground hover:text-destructive ml-1" onclick="this.parentElement.remove()">✕</button>
+                `;
+
+                tagsContainer.appendChild(tagElement);
+                tagInput.value = '';
+            }
+
+            saveDeed() {
+                const form = document.getElementById('deedForm');
+                if (!form) return;
+
+                const tags = Array.from(document.querySelectorAll('.tag-item span:first-child')).map(span => span.textContent);
+
+                const deedData = {
+                    title: document.getElementById('titleInput').value,
+                    description: document.getElementById('descriptionInput').value,
+                    category: document.getElementById('categorySelect').value,
+                    date: document.getElementById('dateInput').value,
+                    priority: document.getElementById('prioritySelect').value,
+                    reminder: document.getElementById('reminderCheckbox').checked,
+                    reminderTime: document.getElementById('reminderTimeInput').value,
+                    tags: tags,
+                    completed: document.getElementById('completedCheckbox')?.checked || false
+                };
+
+                if (!deedData.title.trim() || !deedData.category) {
+                    this.showToast('Judul dan kategori harus diisi', 'error');
+                    return;
+                }
+
+                if (this.editingDeed) {
+                    const index = this.goodDeeds.findIndex(d => d.id === this.editingDeed.id);
+                    if (index !== -1) {
+                        this.goodDeeds[index] = { 
+                            ...this.editingDeed, 
+                            ...deedData,
+                            updatedAt: new Date().toISOString()
+                        };
+                        this.showToast('Amalan berhasil diperbarui! ✅', 'success');
+                    }
+                } else {
+                    const newDeed = {
+                        id: `deed-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                        ...deedData,
+                        createdAt: new Date().toISOString()
+                    };
+                    this.goodDeeds.push(newDeed);
+                    this.showToast('Amalan baru berhasil ditambahkan! 🎉', 'success');
+                }
+
+                this.saveData();
+                this.setCurrentView('list');
+            }
+
+            toggleDeedComplete(deedId) {
+                const deedIndex = this.goodDeeds.findIndex(d => d.id === deedId);
+                if (deedIndex !== -1) {
+                    const deed = this.goodDeeds[deedIndex];
+                    deed.completed = !deed.completed;
+                    
+                    if (deed.completed) {
+                        deed.completedAt = new Date().toISOString();
+                        this.showToast(`Alhamdulillah! "${deed.title}" selesai! 🎉`, 'success');
+                    } else {
+                        delete deed.completedAt;
+                        this.showToast(`"${deed.title}" ditandai belum selesai`, 'info');
+                    }
+                    
+                    this.saveData();
+                    this.updateDeedsList();
+                }
+            }
+
+            editDeed(deedId) {
+                const deed = this.goodDeeds.find(d => d.id === deedId);
+                if (deed) {
+                    this.editingDeed = deed;
+                    this.setCurrentView('add');
+                }
+            }
+
+            deleteDeed(deedId) {
+                const deed = this.goodDeeds.find(d => d.id === deedId);
+                if (deed && confirm(`Yakin ingin menghapus "${deed.title}"?`)) {
+                    this.goodDeeds = this.goodDeeds.filter(d => d.id !== deedId);
+                    this.saveData();
+                    this.showToast('Amalan berhasil dihapus! 🗑️', 'success');
+                    this.updateDeedsList();
+                }
+            }
+
+            updateDeedsList() {
+                const filters = this.getCurrentFilters();
+                const filteredDeeds = this.filterDeeds(filters);
+                const deedsList = document.getElementById('deedsList');
+                
+                if (deedsList) {
+                    deedsList.innerHTML = this.renderDeedsCards(filteredDeeds);
+                    this.setupListViewListeners();
+                }
+            }
+
+            getCurrentFilters() {
+                return {
+                    search: document.getElementById('searchInput')?.value || '',
+                    category: document.getElementById('categoryFilter')?.value || 'all',
+                    status: document.getElementById('statusFilter')?.value || 'all',
+                    priority: document.getElementById('priorityFilter')?.value || 'all',
+                    sort: document.getElementById('sortFilter')?.value || 'date'
+                };
+            }
+
+            filterDeeds(filters) {
+                let filtered = this.goodDeeds.filter(deed => {
+                    const matchesSearch = !filters.search || 
+                        deed.title.toLowerCase().includes(filters.search.toLowerCase()) ||
+                        deed.description.toLowerCase().includes(filters.search.toLowerCase());
+                    
+                    const matchesCategory = filters.category === 'all' || deed.category === filters.category;
+                    const matchesStatus = filters.status === 'all' || 
+                                       (filters.status === 'completed' && deed.completed) ||
+                                       (filters.status === 'pending' && !deed.completed);
+                    const matchesPriority = filters.priority === 'all' || deed.priority === filters.priority;
+
+                    return matchesSearch && matchesCategory && matchesStatus && matchesPriority;
+                });
+
+                // Sort
+                filtered.sort((a, b) => {
+                    switch (filters.sort) {
+                        case 'title': return a.title.localeCompare(b.title);
+                        case 'priority': 
+                            const priorityOrder = { high: 3, medium: 2, low: 1 };
+                            return priorityOrder[b.priority] - priorityOrder[a.priority];
+                        default: return new Date(b.date).getTime() - new Date(a.date).getTime();
+                    }
+                });
+
+                return filtered;
+            }
+
+            // Reminder Functions
+            toggleReminder(reminderId) {
+                const reminder = this.reminders.find(r => r.id === reminderId);
+                if (reminder) {
+                    reminder.active = !reminder.active;
+                    this.saveData();
+                    this.renderCurrentView();
+                    this.showToast(
+                        `Pengingat ${reminder.title} ${reminder.active ? 'diaktifkan' : 'dinonaktifkan'}`,
+                        'info'
+                    );
+                }
+            }
+
+            deleteReminder(reminderId) {
+                const reminder = this.reminders.find(r => r.id === reminderId);
+                if (reminder && confirm(`Hapus pengingat "${reminder.title}"?`)) {
+                    this.reminders = this.reminders.filter(r => r.id !== reminderId);
+                    this.saveData();
+                    this.renderCurrentView();
+                    this.showToast('Pengingat berhasil dihapus', 'success');
+                }
+            }
+
+            addReminder() {
+                const title = prompt('Judul pengingat:');
+                if (!title) return;
+
+                const time = prompt('Waktu (HH:MM):', '08:00');
+                if (!time) return;
+
+                const description = prompt('Deskripsi:', '') || '';
+
+                const newReminder = {
+                    id: `custom-${Date.now()}`,
+                    title,
+                    description,
+                    time,
+                    type: 'custom',
+                    active: true,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.reminders.push(newReminder);
+                this.saveData();
+                this.renderCurrentView();
+                this.showToast('Pengingat baru ditambahkan!', 'success');
+            }
+
+            // Data Management
+            exportData() {
+                const data = {
+                    goodDeeds: this.goodDeeds,
+                    reminders: this.reminders,
+                    settings: { darkMode: this.darkMode },
+                    exportDate: new Date().toISOString(),
+                    version: '1.0.0'
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `amalan-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                this.showToast('Data berhasil diexport! 📥', 'success');
+            }
+
+            importData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.goodDeeds) this.goodDeeds = data.goodDeeds;
+                        if (data.reminders) this.reminders = data.reminders;
+                        if (data.settings) {
+                            this.darkMode = data.settings.darkMode || false;
+                            this.applyDarkMode();
+                        }
+                        this.saveData();
+                        this.renderCurrentView();
+                        this.showToast('Data berhasil diimport! 📤', 'success');
+                    } catch (error) {
+                        this.showToast('File tidak valid!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            resetData() {
+                if (confirm('Yakin ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!')) {
+                    this.goodDeeds = [];
+                    this.reminders = [];
+                    localStorage.clear();
+                    this.initializeDefaultReminders();
+                    this.renderCurrentView();
+                    this.showToast('Semua data berhasil direset! 🗑️', 'success');
+                }
+            }
+
+            // Utility Functions
+            formatDate(date) {
+                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                
+                const day = days[date.getDay()];
+                const dayNum = date.getDate();
+                const month = months[date.getMonth()];
+                const year = date.getFullYear();
+                
+                return `${day}, ${dayNum} ${month} ${year}`;
+            }
+
+            isNextPrayer(prayerTime) {
+                const now = new Date();
+                const [hours, minutes] = prayerTime.split(':').map(Number);
+                const prayer = new Date();
+                prayer.setHours(hours, minutes, 0, 0);
+                
+                // Find next prayer (including tomorrow if all prayers passed)
+                if (prayer <= now) {
+                    prayer.setDate(prayer.getDate() + 1);
+                }
+                
+                // Check if this is the next prayer
+                const nextPrayerTime = this.prayerTimes.reduce((next, p) => {
+                    const [h, m] = p.time.split(':').map(Number);
+                    const pTime = new Date();
+                    pTime.setHours(h, m, 0, 0);
+                    if (pTime <= now) pTime.setDate(pTime.getDate() + 1);
+                    
+                    return !next || pTime < next ? pTime : next;
+                }, null);
+                
+                return prayer.getTime() === nextPrayerTime?.getTime();
+            }
+
+            getTodayDeeds() {
+                const today = new Date().toDateString();
+                return this.goodDeeds.filter(deed => 
+                    new Date(deed.date).toDateString() === today
+                );
+            }
+
+            calculateStreak() {
+                let streak = 0;
+                const today = new Date();
+                
+                for (let i = 0; i < 30; i++) {
+                    const checkDate = new Date(today);
+                    checkDate.setDate(checkDate.getDate() - i);
+                    
+                    const hasCompletedDeed = this.goodDeeds.some(d => 
+                        new Date(d.date).toDateString() === checkDate.toDateString() && d.completed
+                    );
+                    
+                    if (hasCompletedDeed) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                return streak;
+            }
+
+            calculateStatistics() {
+                const total = this.goodDeeds.length;
+                const completed = this.goodDeeds.filter(d => d.completed).length;
+                const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+                const streak = this.calculateStreak();
+
+                return { total, completed, completionRate, streak };
+            }
+
+            getPriorityColor(priority) {
+                switch (priority) {
+                    case 'high': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+                    case 'medium': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+                    case 'low': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
+                }
+            }
+
+            getPriorityIcon(priority) {
+                switch (priority) {
+                    case 'high': return '🔴';
+                    case 'medium': return '🟡';
+                    case 'low': return '🟢';
+                    default: return '⚫';
+                }
+            }
+
+            createWeeklyChart() {
+                const canvas = document.getElementById('weeklyChart');
+                if (!canvas || !Chart) return;
+
+                const ctx = canvas.getContext('2d');
+                const last7Days = [];
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toDateString();
+                    
+                    const dayDeeds = this.goodDeeds.filter(d => 
+                        new Date(d.date).toDateString() === dateStr
+                    );
+                    
+                    last7Days.push({
+                        date: date.toLocaleDateString('id-ID', { weekday: 'short' }),
+                        total: dayDeeds.length,
+                        completed: dayDeeds.filter(d => d.completed).length
+                    });
+                }
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: last7Days.map(d => d.date),
+                        datasets: [{
+                            label: 'Amalan Selesai',
+                            data: last7Days.map(d => d.completed),
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Total Amalan',
+                            data: last7Days.map(d => d.total),
+                            borderColor: 'rgb(156, 163, 175)',
+                            backgroundColor: 'rgba(156, 163, 175, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            updateFooterStats() {
+                const totalDeeds = document.getElementById('totalDeeds');
+                const completedDeeds = document.getElementById('completedDeeds');
+                const progressPercent = document.getElementById('progressPercent');
+
+                if (totalDeeds) totalDeeds.textContent = this.goodDeeds.length;
+                if (completedDeeds) completedDeeds.textContent = this.goodDeeds.filter(d => d.completed).length;
+                
+                const progress = this.goodDeeds.length > 0 ? 
+                    Math.round((this.goodDeeds.filter(d => d.completed).length / this.goodDeeds.length) * 100) : 0;
+                if (progressPercent) progressPercent.textContent = progress;
+            }
+
+            showToast(message, type = 'info', duration = 3000) {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+
+                const toast = document.createElement('div');
+                toast.className = `toast px-4 py-3 rounded-lg shadow-lg text-white mb-2 max-w-sm`;
+                
+                switch (type) {
+                    case 'success': toast.className += ' bg-green-500'; break;
+                    case 'error': toast.className += ' bg-red-500'; break;
+                    case 'warning': toast.className += ' bg-yellow-500'; break;
+                    default: toast.className += ' bg-blue-500';
+                }
+
+                toast.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">${message}</span>
+                        <button class="ml-3 text-white/70 hover:text-white" onclick="this.parentElement.parentElement.remove()">✕</button>
+                    </div>
+                `;
+
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.style.opacity = '0';
+                        setTimeout(() => toast.remove(), 300);
+                    }
+                }, duration);
+            }
+
+            closeModal() {
+                document.getElementById('modalOverlay').classList.add('hidden');
+            }
+        }
+
+        // Initialize App
+        const app = new AmalanYaumiyahApp();
+        window.app = app;
+    </script>
+</body>
+</html>
